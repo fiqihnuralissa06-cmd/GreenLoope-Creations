@@ -1,289 +1,375 @@
-import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Leaf, Users, Gift, CheckCircle, ArrowRight } from 'lucide-react';
-import { ContactMessage } from '../types';
+import { useState, type FormEvent } from 'react';
+import { Mail, Phone, MapPin, Send, Store, Recycle, CheckCircle2, Building2 } from 'lucide-react';
+import { PartnershipApplication } from '../types';
+
+const PANGKALPINANG_DISTRICTS = [
+  'Kec. Taman Sari',
+  'Kec. Bukit Intan',
+  'Kec. Gerunggang',
+  'Kec. Pangkal Balam',
+  'Kec. Gabek',
+  'Kec. Rangkui',
+  'Kec. Girimaya',
+];
 
 export default function Contact() {
-  const [form, setForm] = useState<ContactMessage>({
-    name: '',
+  const [form, setForm] = useState({
+    applicant_name: '',
+    organization: '',
     email: '',
     phone: '',
-    subject: '',
-    message: '',
-    type: 'buyer'
+    district: PANGKALPINANG_DISTRICTS[0],
+    address: '',
+    partnership_type: 'collection_point' as
+      | 'partner_outlet'
+      | 'collection_point'
+      | 'corporate_souvenir',
+    estimated_capacity_or_notes: '',
   });
 
+  const [applications, setApplications] = useState<PartnershipApplication[]>([]);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) {
-      alert('Harap isi kolom Nama, Email, dan Pesan yang wajib diisi.');
+    if (!form.applicant_name.trim() || !form.email.trim() || !form.address.trim()) {
       return;
     }
+
+    const newApp: PartnershipApplication = {
+      id: `MTR-PKP-${Math.floor(100 + Math.random() * 900)}`,
+      ...form,
+      created_at: 'Baru saja',
+    };
+    setApplications((prev) => [newApp, ...prev]);
     setSubmitted(true);
   };
 
   const handleReset = () => {
     setForm({
-      name: '',
+      applicant_name: '',
+      organization: '',
       email: '',
       phone: '',
-      subject: '',
-      message: '',
-      type: 'buyer'
+      district: PANGKALPINANG_DISTRICTS[0],
+      address: '',
+      partnership_type: 'collection_point',
+      estimated_capacity_or_notes: '',
     });
     setSubmitted(false);
   };
 
-  const partnerRewards = [
+  const partnerPrograms = [
     {
-      icon: Gift,
-      title: 'Tukarkan Poin e-Wallet',
-      desc: 'Setiap kilogram plastik bersih yang Anda setorkan bernilai poin yang dapat ditukar saldo GoPay, OVO, atau ShopeePay.'
+      icon: Recycle,
+      title: 'Buka Titik Setor Sampah (Collection Point)',
+      desc: 'Untuk pengurus RT/RW, bank sampah kelurahan, sekolah, atau komunitas di Pangkalpinang yang memiliki ruang minimal 3×3 m dan timbangan.',
     },
     {
-      icon: Leaf,
-      title: 'Diskon Produk GreenLoop',
-      desc: 'Dapatkan diskon eksklusif hingga 30% untuk membeli kriya estetik premium kami menggunakan voucer kemitraan.'
+      icon: Store,
+      title: 'Buka Gerai Mitra Suvenir (Partner Outlet)',
+      desc: 'Untuk toko oleh-oleh, kafe, hotel, dan galeri wisata di Pangkalpinang yang ingin memajang dan menjual kriya daur ulang dengan sistem bagi hasil.',
     },
     {
-      icon: Users,
-      title: 'Sertifikat Pahlawan Sirkularitas',
-      desc: 'Penghargaan resmi berkala atas kontribusi Anda dalam menekan angka kebocoran sampah plastik di daerah pantai.'
-    }
+      icon: Building2,
+      title: 'Pengadaan Suvenir Instansi & Acara Daerah',
+      desc: 'Pemesanan plakat penghargaan, gantungan kunci, atau set aksesoris meja kustom berbahan HDPE/PP dengan pencatatan jejak daur ulang resmi.',
+    },
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16 animate-fade-in text-left" id="contact-workspace">
-      
-      {/* Header section */}
-      <div className="text-center space-y-3 max-w-3xl mx-auto">
-        <span className="text-sm font-extrabold text-emerald-600 uppercase tracking-widest block">Kemitraan & Kolaborasi</span>
-        <h1 className="font-sans font-extrabold text-3xl md:text-4xl text-emerald-900">Mari Bertemu & Berdampak Bersama</h1>
-        <p className="text-stone-550 text-sm md:text-base leading-relaxed">
-          Ada pertanyaan seputar produk kami, pesanan kustom korporasi, atau ingin menjadi kontributor penyetoran sampah plastik mandiri? Hubungi tim pendamping kami.
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14 animate-fade-in">
+      {/* Header */}
+      <header className="max-w-3xl space-y-2">
+        <p className="text-xs font-mono font-semibold text-emerald-800 tracking-wide">
+          Kontak & Program Kemitraan · Kota Pangkalpinang
         </p>
-      </div>
+        <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 tracking-tight">
+          Mari Perluas Jaringan Sirkular di Pangkalpinang
+        </h1>
+        <p className="text-slate-600 text-base leading-relaxed">
+          Warga, komunitas bank sampah, maupun pelaku usaha wisata di Kota Pangkalpinang dapat mendaftar untuk membuka gerai suvenir mitra atau titik pengumpulan plastik HDPE/PP baru.
+        </p>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        
-        {/* Left Side: Contact details & Partner rewards */}
-        <div className="lg:col-span-5 space-y-8">
-          
-          <div className="bg-emerald-900 text-white rounded-3xl p-8 relative overflow-hidden shadow-xl">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-white/5 rounded-bl-full" />
-            <h3 className="font-sans font-bold text-xl mb-6 text-emerald-50">Informasi Kantor & Studio Pusat</h3>
-            
-            <div className="space-y-5 text-xs text-emerald-100">
-              <div className="flex items-start space-x-3">
-                <MapPin className="h-5 w-5 text-emerald-400 shrink-0" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left Column: Studio Info & Partnership Models */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-emerald-900 text-white rounded-2xl p-6 sm:p-8 space-y-5">
+            <h2 className="font-display font-bold text-lg">
+              Studio & Galeri Pusat Pangkalpinang
+            </h2>
+            <div className="space-y-4 text-sm text-emerald-100">
+              <div className="flex items-start gap-3">
+                <MapPin className="h-4 w-4 text-emerald-300 shrink-0 mt-1" />
                 <div>
-                  <h4 className="font-bold text-white text-sm">Alamat Studio Kreatif</h4>
-                  <p className="mt-1 leading-relaxed">Jl. Raya Balunijuk. 42B, Kec. Merawang, Kota Bangka 60111</p>
+                  <p className="font-semibold text-white text-xs">Alamat Studio</p>
+                  <p className="text-xs leading-relaxed mt-0.5">
+                    Jl. Jenderal Sudirman No. 42B, Kel. Batin Tikal, Kec. Taman Sari, Kota Pangkalpinang, Kepulauan Bangka Belitung 33121
+                  </p>
                 </div>
               </div>
-
-              <div className="flex items-start space-x-3">
-                <Mail className="h-5 w-5 text-emerald-400 shrink-0" />
+              <div className="flex items-start gap-3">
+                <Mail className="h-4 w-4 text-emerald-300 shrink-0 mt-1" />
                 <div>
-                  <h4 className="font-bold text-white text-sm">Surat Elektronik (Email)</h4>
-                  <p className="mt-1 font-mono text-emerald-250">halo@greenloopcreations.id</p>
-                  <p className="text-[10px] text-emerald-305 text-emerald-300">Respons dalam 24 jam kerja</p>
+                  <p className="font-semibold text-white text-xs">Surel Kemitraan</p>
+                  <p className="font-mono text-xs mt-0.5">kemitraan@greenlooppkp.id</p>
                 </div>
               </div>
-
-              <div className="flex items-start space-x-3">
-                <Phone className="h-5 w-5 text-emerald-400 shrink-0" />
+              <div className="flex items-start gap-3">
+                <Phone className="h-4 w-4 text-emerald-300 shrink-0 mt-1" />
                 <div>
-                  <h4 className="font-bold text-white text-sm">Layanan Telepon & WhatsApp</h4>
-                  <p className="mt-1 font-mono text-emerald-250">+62 877-5916-0616</p>
-                  <p className="text-[10px] text-emerald-300">Senin - Sabtu (08.00 - 17.00 WIB)</p>
+                  <p className="font-semibold text-white text-xs">Telepon & WhatsApp</p>
+                  <p className="font-mono text-xs mt-0.5 tabular-nums">+62 877-5916-0616</p>
+                  <p className="text-[11px] text-emerald-200 mt-0.5">
+                    Senin–Sabtu, 08.30–17.00 WIB
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Recyclers Benefit Guideline */}
-          <div className="space-y-6">
-            <div className="border-b border-stone-200 pb-3">
-              <h3 className="font-sans font-bold text-lg text-emerald-900">Program Penyetoran Sampah Mandiri</h3>
-              <p className="text-stone-500 text-xs">Ubah tumpukan botol sabun & tutup kemasan di rumah Anda menjadi bernilai komersial.</p>
-            </div>
-
-            <div className="space-y-4">
-              {partnerRewards.map((reward, idx) => {
-                const IconComponent = reward.icon;
+          <div className="space-y-4">
+            <h3 className="font-display font-bold text-base text-slate-900">
+              Skema Kemitraan yang Tersedia
+            </h3>
+            <div className="space-y-3">
+              {partnerPrograms.map((item, idx) => {
+                const Icon = item.icon;
                 return (
-                  <div key={idx} className="flex items-start space-x-3 text-left">
-                    <div className="bg-emerald-50 text-emerald-700 p-2.5 rounded-xl border border-emerald-100">
-                      <IconComponent className="h-5 w-5" />
+                  <div
+                    key={idx}
+                    className="bg-white border border-slate-200 rounded-xl p-4 flex items-start gap-3"
+                  >
+                    <div className="p-2 rounded-lg bg-emerald-50 text-emerald-800 shrink-0">
+                      <Icon className="h-4 w-4" />
                     </div>
-                    <div>
-                      <h4 className="font-bold text-stone-800 text-sm">{reward.title}</h4>
-                      <p className="text-stone-500 text-xs leading-relaxed mt-0.5">{reward.desc}</p>
+                    <div className="space-y-1">
+                      <h4 className="font-display font-bold text-sm text-slate-900">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
                     </div>
                   </div>
                 );
               })}
             </div>
           </div>
-
         </div>
 
-        {/* Right Side: Interactive Forms */}
-        <div className="lg:col-span-7 bg-white p-6 md:p-8 rounded-3xl border border-stone-100 shadow-sm">
-          
+        {/* Right Column: Partnership Application Form */}
+        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6">
           {submitted ? (
-            <div className="py-12 text-center space-y-6 animate-fade-in" id="contact-success-panel">
-              <CheckCircle className="h-14 w-14 text-emerald-600 mx-auto" />
-              <div className="space-y-2">
-                <h3 className="font-sans font-bold text-xl text-emerald-900">Pesan Anda Berhasil Terkirim!</h3>
-                <p className="text-stone-650 text-stone-600 text-xs max-w-md mx-auto">
-                  Terima kasih telah berkomunikasi dengan GreenLoop Creations. Tim hubungan masyarakat kami telah menerima surat Anda dan akan segera menghubungi Anda kembali dalam maksimal 1-2 hari kerja.
+            <div className="py-10 text-center space-y-4" id="contact-success-panel">
+              <CheckCircle2 className="h-12 w-12 text-emerald-700 mx-auto" />
+              <div className="space-y-1.5">
+                <h2 className="font-display font-bold text-xl text-slate-900">
+                  Pengajuan Kemitraan Berhasil Dikirim
+                </h2>
+                <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                  Terima kasih telah mengajukan kemitraan di wilayah {form.district}. Tim lapangan GreenLoop Pangkalpinang akan menghubungi Anda dalam 1–2 hari kerja untuk survei lokasi.
                 </p>
               </div>
-              <div className="flex justify-center pt-2">
-                <button
-                  id="btn-contact-reset"
-                  onClick={handleReset}
-                  className="bg-emerald-750 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs px-6 py-3 rounded-full transition-all"
-                >
-                  Kirim Pesan Baru
-                </button>
-              </div>
+              <button
+                type="button"
+                id="btn-contact-reset"
+                onClick={handleReset}
+                className="px-5 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold rounded-lg transition-colors"
+              >
+                Kirim Pengajuan Lainnya
+              </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-5 text-left" id="contact-form">
-              <div className="border-b border-stone-100 pb-3">
-                <h3 className="font-sans font-bold text-emerald-900 text-base">Hubungi Formulir Pesan</h3>
-                <p className="text-stone-400 text-xs mt-0.5">Harap lengkapi detail berikut untuk menanggapi urusan Anda dengan tepat.</p>
+            <form onSubmit={handleSubmit} id="contact-form" className="space-y-5">
+              <div className="border-b border-slate-200 pb-3">
+                <h2 className="font-display font-bold text-lg text-slate-900">
+                  Formulir Pendaftaran Mitra & Kontak
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Lengkapi detail lokasi dan jenis kemitraan yang ingin dibuka di Pangkalpinang.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-stone-600">Nama Lengkap Anda *</label>
+                  <label htmlFor="partner-name" className="text-xs font-semibold text-slate-700 block">
+                    Nama Penanggung Jawab *
+                  </label>
                   <input
+                    id="partner-name"
                     type="text"
                     required
-                    name="name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Fiqih Nur Alisa"
-                    className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none focus:bg-white"
+                    value={form.applicant_name}
+                    onChange={(e) => setForm({ ...form, applicant_name: e.target.value })}
+                    placeholder="Contoh: Hendra Wijaya"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-stone-600">Alamat Email Aktif *</label>
+                  <label htmlFor="partner-org" className="text-xs font-semibold text-slate-700 block">
+                    Nama Usaha / Komunitas
+                  </label>
                   <input
-                    type="email"
-                    required
-                    name="email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="greenloopcreations@email.com"
-                    className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none focus:bg-white"
+                    id="partner-org"
+                    type="text"
+                    value={form.organization}
+                    onChange={(e) => setForm({ ...form, organization: e.target.value })}
+                    placeholder="Contoh: Bank Sampah Melati / Toko Sebalai"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-stone-600">Nomor Telepon / WA (Opsional)</label>
+                  <label htmlFor="partner-email" className="text-xs font-semibold text-slate-700 block">
+                    Email Aktif *
+                  </label>
                   <input
+                    id="partner-email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="mitra@email.id"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="partner-phone" className="text-xs font-semibold text-slate-700 block">
+                    Nomor Telepon / WhatsApp *
+                  </label>
+                  <input
+                    id="partner-phone"
                     type="tel"
-                    name="phone"
+                    required
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="0812XXXXXXXX"
-                    className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none focus:bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="partner-type" className="text-xs font-semibold text-slate-700 block">
+                    Jenis Pengajuan Kemitraan *
+                  </label>
+                  <select
+                    id="partner-type"
+                    value={form.partnership_type}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        partnership_type: e.target.value as
+                          | 'partner_outlet'
+                          | 'collection_point'
+                          | 'corporate_souvenir',
+                      })
+                    }
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  >
+                    <option value="collection_point">
+                      Buka Titik Setor Sampah (Collection Point)
+                    </option>
+                    <option value="partner_outlet">
+                      Buka Gerai Mitra Suvenir (Partner Outlet)
+                    </option>
+                    <option value="corporate_souvenir">
+                      Pemesanan Suvenir Instansi / Pariwisata
+                    </option>
+                  </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-stone-600">Tujuan Pesan / Kemitraan *</label>
+                  <label htmlFor="partner-district" className="text-xs font-semibold text-slate-700 block">
+                    Kecamatan di Pangkalpinang *
+                  </label>
                   <select
-                    required
-                    name="type"
-                    value={form.type}
-                    onChange={(e) => setForm({ ...form, type: e.target.value as any })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+                    id="partner-district"
+                    value={form.district}
+                    onChange={(e) => setForm({ ...form, district: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   >
-                    <option value="buyer">Hubungan Pelanggan (Saya ingin membeli)</option>
-                    <option value="contributor">Penyetoran Sampah Plastik Rumah Tangga</option>
-                    <option value="partnership">Kerja Sama Korporat / Suvenir Kustom Kantor</option>
+                    {PANGKALPINANG_DISTRICTS.map((dist) => (
+                      <option key={dist} value={dist}>
+                        {dist}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-stone-600">Judul Subjek Pesan *</label>
+                <label htmlFor="partner-address" className="text-xs font-semibold text-slate-700 block">
+                  Alamat Lengkap Lokasi di Pangkalpinang *
+                </label>
                 <input
+                  id="partner-address"
                   type="text"
                   required
-                  name="subject"
-                  value={form.subject}
-                  onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                  placeholder="Pengajuan Setoran Tutup Botol HDPE 50Kg"
-                  className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none focus:bg-white"
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  placeholder="Nama jalan, nomor bangunan, kelurahan"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-stone-600">Isi Tulisan Pesan Anda *</label>
+                <label htmlFor="partner-notes" className="text-xs font-semibold text-slate-700 block">
+                  Perkiraan Kapasitas / Keterangan Tambahan
+                </label>
                 <textarea
-                  required
-                  rows={4}
-                  name="message"
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="Tuliskan keterangan detail seputar sampah plastik Anda (jumlah, berat perkiraan) atau spesifikasi kustom suvenir kantor yang Anda minati."
-                  className="w-full px-4 py-2.5 rounded-xl border border-stone-200 text-stone-800 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none focus:bg-white"
+                  id="partner-notes"
+                  rows={3}
+                  value={form.estimated_capacity_or_notes}
+                  onChange={(e) =>
+                    setForm({ ...form, estimated_capacity_or_notes: e.target.value })
+                  }
+                  placeholder="Jelaskan luas ruang penyimpanan, perkiraan kapasitas kg plastik per minggu, atau konsep etalase gerai."
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
-              <div className="pt-2 text-left">
-                <button
-                  id="btn-contact-submit"
-                  type="submit"
-                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 px-8 rounded-full text-xs transition-all shadow-md shadow-emerald-700/10 flex items-center space-x-2"
-                >
-                  <Send className="h-4 w-4" />
-                  <span>Kirim Formulir Sekarang</span>
-                </button>
-              </div>
+              <button
+                type="submit"
+                id="btn-contact-submit"
+                className="px-6 py-3 bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center gap-2"
+              >
+                <Send className="h-4 w-4" />
+                <span>Kirim Pengajuan Kemitraan</span>
+              </button>
             </form>
           )}
 
+          {applications.length > 0 && (
+            <div className="pt-4 border-t border-slate-200 space-y-2">
+              <p className="text-xs font-semibold text-slate-700">
+                Pengajuan Terbaru dari Sesi Ini:
+              </p>
+              {applications.map((app) => (
+                <div
+                  key={app.id}
+                  className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs flex justify-between items-center gap-3"
+                >
+                  <div>
+                    <p className="font-semibold text-slate-900">
+                      {app.id} · {app.organization || app.applicant_name}
+                    </p>
+                    <p className="text-slate-600">
+                      {app.district} — {app.address}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[11px] text-emerald-800 font-semibold shrink-0">
+                    Menunggu Survei
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-
       </div>
-
-      {/* Preparation instructions for waste depositors */}
-      <section className="bg-stone-50 border border-stone-200/50 rounded-3xl p-8 text-left space-y-6">
-        <div className="flex items-center space-x-2 text-emerald-850">
-          <Leaf className="h-5 w-5 text-emerald-600 fill-emerald-100" />
-          <h3 className="font-sans font-bold text-lg text-emerald-900">Petunjuk Penyetoran Plastik ke Studio GreenLoop</h3>
-        </div>
-        <p className="text-stone-600 text-xs md:text-sm">
-          Untuk menjaga keamanan kesehatan para staf pengrajin kami dan kualitas daur ulang premium, harap lakukan 3 langkah persiapan sederhana ini sebelum mengirimkan paket plastik bekas Anda ke kantor kami:
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-stone-600">
-          <div className="bg-white p-5 rounded-xl border border-stone-150 space-y-2">
-            <h4 className="font-bold text-emerald-850 text-sm">1. Cuci Bersih & Keringkan</h4>
-            <p className="leading-relaxed">Bilas sisa cairan sabun, sampo, minyak, atau saus kosmetik hingga bersih sepenuhnya dari botol plastik. Jemur sejenak hingga benar-benar kering.</p>
-          </div>
-          <div className="bg-white p-5 rounded-xl border border-stone-150 space-y-2">
-            <h4 className="font-bold text-emerald-850 text-sm">2. Lepaskan Label & Kertas</h4>
-            <p className="leading-relaxed">Kelupas label stiker kertas atau plastik pembungkus luar botol jika memungkinkan. Perekat stiker dapat menurunkan mutu lelehan plastik di tungku cetak.</p>
-          </div>
-          <div className="bg-white p-5 rounded-xl border border-stone-150 space-y-2">
-            <h4 className="font-bold text-emerald-850 text-sm">3. Kelompokkan Jenis Plastik</h4>
-            <p className="leading-relaxed">Pisahkan plastik berkode HDPE angka 2 (botol susu cair/sabun) dengan plastik PP angka 5 (tutup botol/wadah makanan). Masukkan ke kantong berbeda.</p>
-          </div>
-        </div>
-      </section>
-
     </div>
   );
 }
